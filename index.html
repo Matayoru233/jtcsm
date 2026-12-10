@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>今天吃什么 — 2499道菜谱随机抽签器</title>
+  <title>今天吃什么 — 菜谱随机抽签器</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <style>
@@ -381,6 +381,11 @@
       return state.favorites.some(f => f.n === dish.n && f.c === dish.c);
     }
 
+    function getBasePoolSize() {
+      // 排除食材/蘸料/锅底后的基础菜量，不受场景/关键词等临时筛选影响
+      return getAllDishes().filter(d => !(d._i !== undefined && EXCLUDED_IDX.has(d._i))).length;
+    }
+
     function getFilteredPool() {
       const all = getAllDishes();
       const inc = state.includeQuery.trim().toLowerCase();
@@ -427,7 +432,7 @@
 
     function updatePoolUI() {
       const pool = getFilteredPool();
-      document.getElementById('total-count').textContent = getAllDishes().length;
+      document.getElementById('total-count').textContent = getBasePoolSize();
       document.getElementById('pool-count').textContent = pool.length;
       if (state.catalogOpen) renderCatalog(pool);
     }
@@ -747,6 +752,7 @@
     }
 
     function init() {
+      document.title = '今天吃什么 — ' + getBasePoolSize() + '道菜谱随机抽签器';
       state.customDishes = safeLoad('wte_custom', []);
       state.favorites = safeLoad('wte_favs', []);
       state.menu = safeLoad('wte_menu', []);
